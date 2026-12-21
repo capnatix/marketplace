@@ -1,6 +1,0 @@
-# The capnatix/capnatix commit whose report validator checks this repository.
-# Release v0.77.0 does not contain the report code yet. Move `commit` to a release tag
-# (add `tag=vX.Y.Z`) once a release that contains it ships, and set appVersion to that release.
-# appVersion is what a report's minAppVersion is compared with: a report above it fails.
-commit=01e3b31913a3389caef714ab4b733fa3527efc60
-appVersion=1.0.0

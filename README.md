@@ -13,7 +13,7 @@ does not take outside contributions; only collaborators open pull requests.
 `main` holds sources only. It never contains `index.json`. When a change merges to `main`, the
 `publish` workflow:
 
-1. checks out the Capnatix app validator at the commit pinned in `.capnatix-ref`,
+1. checks out the Capnatix app validator from the latest `capnatix/capnatix` `main`,
 2. runs the tests and validates every report file with the same code the app runs on import,
 3. builds `dist/` (`index.json` with the SHA-256 of every file, the report files unchanged, `CNAME`, `.nojekyll`),
 4. deploys `dist/` to GitHub Pages, and
@@ -33,9 +33,8 @@ caches the list.
 ```
 reports/<key>/<version>.json   one report file per version (the Capnatix report file format, v1)
 yanked.json                    versions withdrawn from the index
-.capnatix-ref                  the capnatix/capnatix commit (and app version) the reports are checked against
 scripts/                       validate, build and tests (Node, no dependencies of their own)
-.github/                       the workflows and the pinned-validator step
+.github/                       the workflows and the validator checkout step
 CNAME                          templates.capnatix.com
 LICENSE
 ```
@@ -47,7 +46,7 @@ LICENSE
 3. Merge. The publish runs by itself.
 
 To change a report, add a new version (`1.0.1`, `1.1.0`) in a new file. To run the checks locally, check out
-`capnatix/capnatix` at the commit in `.capnatix-ref`, run `npm ci --omit=dev --ignore-scripts` in its
+`capnatix/capnatix` (current `main`), run `npm ci --omit=dev --ignore-scripts` in its
 `app/backend`, then:
 
 ```
@@ -59,7 +58,7 @@ CAPNATIX_DIR=/path/to/capnatix npm run validate
 
 A report file fails the check if any of these is not true:
 
-- It is valid for the pinned app: known data model, columns, filters and sort; `minAppVersion` not above `appVersion` in `.capnatix-ref`.
+- It is valid for the app: known data model, columns, filters and sort; `minAppVersion` is a version such as `1.0.0`. The check does not compare `minAppVersion` with an app version; the app does that when a report is imported.
 - It holds exactly one report. `key` and `version` match the folder and file name (`reports/<key>/<version>.json`). No two files have the same `key@version`.
 - It sets `key`, `version`, `name`, `category`, `description`, `minAppVersion`, `license` (`Apache-2.0`) and `publisher`.
 - `category` is exactly one of the six below.
@@ -93,11 +92,11 @@ The version leaves the index and is not published. Copies already imported stay 
 | Funds | Fund-level figures |
 | Other | Anything that fits none of the above |
 
-## The pin
+## The validator version
 
-`.capnatix-ref` names the `capnatix/capnatix` commit whose validator is used, and the app version reports are
-compared with. Moving it is a normal pull request; the validator then re-checks every existing file.
-It points at a commit for now because no release contains the report code yet. Move it to a release tag when one does.
+There is no pin. Every check and publish uses the latest `capnatix/capnatix` `main`, so a change to the app's report
+rules can start failing existing files without a change here. The published `index.json` records the commit used in
+`build.validatedAgainst`; for a local run it is the `HEAD` of `CAPNATIX_DIR` unless `CAPNATIX_COMMIT` is set.
 
 ## Public logs
 
@@ -108,6 +107,6 @@ never file contents, platform source or secrets.
 
 - Pages: source = GitHub Actions; custom domain `templates.capnatix.com`, HTTPS enforced.
 - Secret `CAPNATIX_READ_KEY`: a read-only deploy key on `capnatix/capnatix` (its private half here, public half in that repo's deploy keys).
-- Branch protection on `main`: pull request required, the `validate` check required, one approval, code owners on `reports/`, `scripts/`, `.github/`, `.capnatix-ref` and `yanked.json` (fill in `.github/CODEOWNERS` first).
+- Branch protection on `main`: pull request required, the `validate` check required, one approval, code owners on `reports/`, `scripts/`, `.github/` and `yanked.json` (fill in `.github/CODEOWNERS` first).
 - A tag ruleset on `pub-*` that blocks updates and deletes.
 - Actions: restrict workflows to this repository's own and pinned third-party actions; do not run workflows from fork pull requests with secrets.

@@ -1,6 +1,7 @@
-// Shared helpers: load the app's own report validator, read the pin, hash, order, serialise.
+// Shared helpers: load the app's own report validator, find the validator commit, hash, order, serialise.
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -25,18 +26,16 @@ export function loadValidator(capnatixDir) {
   return { definition, registry, categories: definition.CATEGORIES, maxBytes: definition.MAX_BYTES };
 }
 
-// .capnatix-ref: key=value lines, # comments. commit and appVersion are required; tag is optional.
-export function readRef(file = path.join(ROOT, '.capnatix-ref')) {
-  const ref = {};
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    const t = line.trim();
-    if (!t || t.startsWith('#')) continue;
-    const i = t.indexOf('=');
-    if (i > 0) ref[t.slice(0, i).trim()] = t.slice(i + 1).trim();
+// The capnatix/capnatix commit the validator was loaded from: CAPNATIX_COMMIT (set by CI), else the
+// checkout's own HEAD for local runs.
+export function validatorCommit(env = process.env) {
+  let commit = env.CAPNATIX_COMMIT;
+  if (!commit) {
+    if (!env.CAPNATIX_DIR) throw new Error('CAPNATIX_DIR is not set (path to a checkout of capnatix/capnatix).');
+    commit = execFileSync('git', ['-C', path.resolve(env.CAPNATIX_DIR), 'rev-parse', 'HEAD']).toString().trim();
   }
-  if (!/^[0-9a-f]{40}$/.test(ref.commit || '')) throw new Error('.capnatix-ref: commit must be a full 40-character sha.');
-  if (!SEMVER_RE.test(ref.appVersion || '')) throw new Error('.capnatix-ref: appVersion must be a version such as 1.0.0.');
-  return ref;
+  if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('The capnatix/capnatix commit must be a full 40-character sha.');
+  return commit;
 }
 
 const core = (v) => v.split(/[-+]/)[0].split('.').map(Number);

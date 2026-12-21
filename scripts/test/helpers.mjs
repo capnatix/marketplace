@@ -1,11 +1,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadValidator, readRef } from '../lib.mjs';
+import { loadValidator } from '../lib.mjs';
 
 export const SKIP = process.env.CAPNATIX_DIR ? false : 'CAPNATIX_DIR is not set (checkout of capnatix/capnatix); skipped';
 export const validator = () => loadValidator(process.env.CAPNATIX_DIR);
-export const ref = () => readRef();
 
 export function report(over = {}, configOver = {}) {
   return {

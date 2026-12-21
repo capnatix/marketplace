@@ -5,19 +5,19 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import {
-  ROOT, INDEX_FORMAT, MAX_INDEX_BYTES, sha256, loadValidator, readRef, canonicalJson, compareEntries,
+  ROOT, INDEX_FORMAT, MAX_INDEX_BYTES, sha256, loadValidator, validatorCommit, canonicalJson, compareEntries,
 } from './lib.mjs';
 import { validateTree, readPreviousIndex, report } from './validate.mjs';
 
-export function buildIndex({ root = ROOT, out = path.join(root, 'dist'), validator, ref, previousIndex = null, commit, tag }) {
-  const result = validateTree({ root, validator, ref, previousIndex });
+export function buildIndex({ root = ROOT, out = path.join(root, 'dist'), validator, validatedAgainst, previousIndex = null, commit, tag }) {
+  const result = validateTree({ root, validator, previousIndex });
   if (result.problems.length) return { ...result, built: false };
 
   const entries = result.live.slice().sort(compareEntries).map((r) => ({
     key: r.key, version: r.version, name: r.name, category: r.category, description: r.description,
     dataset: r.dataset, minAppVersion: r.minAppVersion, path: r.rel, sha256: r.sha256,
   }));
-  const build = { commit, validatedAgainst: ref.tag || ref.commit };
+  const build = { commit, validatedAgainst };
   if (tag) build.tag = tag;
   const index = {
     format: INDEX_FORMAT,
@@ -49,7 +49,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const commit = process.env.GITHUB_SHA || execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD']).toString().trim();
     const result = buildIndex({
       validator: loadValidator(process.env.CAPNATIX_DIR),
-      ref: readRef(),
+      validatedAgainst: validatorCommit(),
       previousIndex: readPreviousIndex(process.env.PREVIOUS_INDEX),
       commit,
       tag: process.env.PUBLISH_TAG || undefined,

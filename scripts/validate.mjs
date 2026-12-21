@@ -1,10 +1,10 @@
-// Validates every reports/<key>/<version>.json against the pinned app validator and the
+// Validates every reports/<key>/<version>.json against the app validator and the
 // repository rules. Prints file names and validator messages only; never file contents.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  ROOT, KEY_RE, SEMVER_RE, LICENSES, MAX_ENTRIES, sha256, loadValidator, readRef, walkReports, readJsonFile,
+  ROOT, KEY_RE, SEMVER_RE, LICENSES, MAX_ENTRIES, sha256, loadValidator, walkReports, readJsonFile,
 } from './lib.mjs';
 
 const PATH_RE = /^reports\/([^/]+)\/([^/]+)\.json$/;
@@ -57,7 +57,7 @@ export function readPreviousIndex(file) {
   return doc;
 }
 
-export function validateTree({ root = ROOT, validator, ref, previousIndex = null }) {
+export function validateTree({ root = ROOT, validator, previousIndex = null }) {
   const problems = [];
   const warnings = [];
   const fail = (m) => problems.push(m);
@@ -100,12 +100,10 @@ export function validateTree({ root = ROOT, validator, ref, previousIndex = null
     if (!KEY_RE.test(raw.key) || !SEMVER_RE.test(raw.version)) fail(`${f.rel}: key or version is not in the allowed form`);
     if (raw.key !== dirKey || raw.version !== fileVersion) fail(`${f.rel}: key and version must match the file location (found ${raw.key}@${raw.version})`);
 
-    const compat = definition.checkCompat(report, { getDataset: registry.getDataset, appVersion: ref.appVersion, path: 'report' });
+    const compat = definition.checkCompat(report, { getDataset: registry.getDataset, path: 'report' });
     compat.problems.forEach((p) => fail(`${f.rel}: ${p.path} ${p.message}`));
-    compat.warnings.forEach((w) => {
-      if (w.code === 'newer_app_suggested') fail(`${f.rel}: minAppVersion ${raw.minAppVersion} is above the pinned app version ${ref.appVersion}`);
-      else warn(`${f.rel}: ${w.message}`);
-    });
+    compat.warnings.forEach((w) => warn(`${f.rel}: ${w.message}`));
+    if (!SEMVER_RE.test(raw.minAppVersion)) fail(`${f.rel}: minAppVersion must be a version such as 1.0.0`);
     hygieneWarnings(raw.config && raw.config.filters, f.rel, warn);
 
     const id = `${raw.key}@${raw.version}`;
@@ -149,7 +147,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     const result = validateTree({
       validator: loadValidator(process.env.CAPNATIX_DIR),
-      ref: readRef(),
       previousIndex: readPreviousIndex(process.env.PREVIOUS_INDEX),
     });
     report(result);
