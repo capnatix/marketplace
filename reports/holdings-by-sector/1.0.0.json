@@ -1,0 +1,40 @@
+{
+  "format": "capnatix-report",
+  "formatVersion": 1,
+  "reports": [
+    {
+      "key": "holdings-by-sector",
+      "version": "1.0.0",
+      "name": "Holdings by sector",
+      "category": "Portfolio",
+      "description": "Cost and closing valuation of holdings, split by sector.",
+      "minAppVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "publisher": "Capnatix",
+      "dataset": "portfolio_holdings",
+      "config": {
+        "columns": [
+          "sector",
+          "cost_of_acquisition",
+          "closing_valuation"
+        ],
+        "groupBy": [
+          "sector"
+        ],
+        "sort": {
+          "key": "closing_valuation",
+          "dir": "desc"
+        },
+        "chart": {
+          "type": "bar",
+          "x": "sector",
+          "y": [
+            "cost_of_acquisition",
+            "closing_valuation"
+          ]
+        },
+        "limit": 1000
+      }
+    }
+  ]
+}

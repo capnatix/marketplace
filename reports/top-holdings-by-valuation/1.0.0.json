@@ -1,0 +1,32 @@
+{
+  "format": "capnatix-report",
+  "formatVersion": 1,
+  "reports": [
+    {
+      "key": "top-holdings-by-valuation",
+      "version": "1.0.0",
+      "name": "Top holdings by valuation",
+      "category": "Portfolio",
+      "description": "The twenty largest holdings by closing valuation, with return measures.",
+      "minAppVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "publisher": "Capnatix",
+      "dataset": "portfolio_holdings",
+      "config": {
+        "columns": [
+          "brand_name",
+          "entity_name",
+          "cost_of_acquisition",
+          "closing_valuation",
+          "multiple",
+          "xirr"
+        ],
+        "sort": {
+          "key": "closing_valuation",
+          "dir": "desc"
+        },
+        "limit": 20
+      }
+    }
+  ]
+}

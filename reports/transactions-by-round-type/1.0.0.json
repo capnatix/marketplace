@@ -1,0 +1,39 @@
+{
+  "format": "capnatix-report",
+  "formatVersion": 1,
+  "reports": [
+    {
+      "key": "transactions-by-round-type",
+      "version": "1.0.0",
+      "name": "Transactions by round type",
+      "category": "Transactions",
+      "description": "Amount invested and actually paid in each type of round.",
+      "minAppVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "publisher": "Capnatix",
+      "dataset": "transactions",
+      "config": {
+        "columns": [
+          "round_type",
+          "amount",
+          "actual_amount"
+        ],
+        "groupBy": [
+          "round_type"
+        ],
+        "sort": {
+          "key": "amount",
+          "dir": "desc"
+        },
+        "chart": {
+          "type": "bar",
+          "x": "round_type",
+          "y": [
+            "amount"
+          ]
+        },
+        "limit": 1000
+      }
+    }
+  ]
+}

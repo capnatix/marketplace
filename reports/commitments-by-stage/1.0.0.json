@@ -1,0 +1,39 @@
+{
+  "format": "capnatix-report",
+  "formatVersion": 1,
+  "reports": [
+    {
+      "key": "commitments-by-stage",
+      "version": "1.0.0",
+      "name": "Commitments by stage",
+      "category": "Investors",
+      "description": "Outstanding commitment at each commitment stage.",
+      "minAppVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "publisher": "Capnatix",
+      "dataset": "investor_positions",
+      "config": {
+        "columns": [
+          "commitment_stage",
+          "companies",
+          "outstanding_commitment"
+        ],
+        "groupBy": [
+          "commitment_stage"
+        ],
+        "sort": {
+          "key": "outstanding_commitment",
+          "dir": "desc"
+        },
+        "chart": {
+          "type": "bar",
+          "x": "commitment_stage",
+          "y": [
+            "outstanding_commitment"
+          ]
+        },
+        "limit": 1000
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "format": "capnatix-report",
+  "formatVersion": 1,
+  "reports": [
+    {
+      "key": "transaction-register",
+      "version": "1.0.0",
+      "name": "Transaction register",
+      "category": "Transactions",
+      "description": "Every transaction by company and entity, newest first.",
+      "minAppVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "publisher": "Capnatix",
+      "dataset": "transactions",
+      "config": {
+        "columns": [
+          "brand_name",
+          "entity_name",
+          "round_name",
+          "round_type",
+          "date_of_allotment",
+          "no_of_shares",
+          "amount"
+        ],
+        "sort": {
+          "key": "date_of_allotment",
+          "dir": "desc"
+        },
+        "limit": 5000
+      }
+    }
+  ]
+}
