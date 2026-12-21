@@ -65,7 +65,11 @@ test('without a key: skipped by default, a failure when REQUIRE_SIGNING=true', (
   assert.equal(fs.existsSync(path.join(d.dist, 'index.json.sig')), false);
 });
 
-test('the app verifier accepts what sign.mjs writes', { skip: process.env.CAPNATIX_DIR ? false : 'CAPNATIX_DIR is not set; skipped' }, () => {
+const APP_VERIFIER = process.env.CAPNATIX_DIR && path.join(path.resolve(process.env.CAPNATIX_DIR), 'app/backend/src/services/reports/marketplace-signature.js');
+const APP_SKIP = !process.env.CAPNATIX_DIR ? 'CAPNATIX_DIR is not set; skipped'
+  : (fs.existsSync(APP_VERIFIER) ? false : 'marketplace-signature.js is not in this checkout; skipped');
+
+test('the app verifier accepts what sign.mjs writes', { skip: APP_SKIP }, () => {
   const req = createRequire(path.join(path.resolve(process.env.CAPNATIX_DIR), 'app/backend/src/services/reports/x.js'));
   const { verify } = req('./marketplace-signature.js');
   const k = pair(); const d = dist();
