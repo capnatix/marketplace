@@ -1,0 +1,39 @@
+{
+  "format": "capnatix-report",
+  "formatVersion": 1,
+  "reports": [
+    {
+      "key": "dealflow-by-stage",
+      "version": "1.0.0",
+      "name": "Dealflow by stage",
+      "category": "Pipeline",
+      "description": "Companies in the deal pipeline and the deal size at each stage.",
+      "minAppVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "publisher": "Capnatix",
+      "dataset": "dealflow_pipeline",
+      "config": {
+        "columns": [
+          "stage",
+          "companies",
+          "deal_size"
+        ],
+        "groupBy": [
+          "stage"
+        ],
+        "sort": {
+          "key": "deal_size",
+          "dir": "desc"
+        },
+        "chart": {
+          "type": "bar",
+          "x": "stage",
+          "y": [
+            "deal_size"
+          ]
+        },
+        "limit": 1000
+      }
+    }
+  ]
+}

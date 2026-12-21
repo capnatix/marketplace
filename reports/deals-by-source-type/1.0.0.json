@@ -1,0 +1,39 @@
+{
+  "format": "capnatix-report",
+  "formatVersion": 1,
+  "reports": [
+    {
+      "key": "deals-by-source-type",
+      "version": "1.0.0",
+      "name": "Deals by source type",
+      "category": "Pipeline",
+      "description": "Where deals come from and how much each source type brings in.",
+      "minAppVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "publisher": "Capnatix",
+      "dataset": "company_stats",
+      "config": {
+        "columns": [
+          "source_type",
+          "companies",
+          "deal_size"
+        ],
+        "groupBy": [
+          "source_type"
+        ],
+        "sort": {
+          "key": "deal_size",
+          "dir": "desc"
+        },
+        "chart": {
+          "type": "pie",
+          "x": "source_type",
+          "y": [
+            "deal_size"
+          ]
+        },
+        "limit": 1000
+      }
+    }
+  ]
+}

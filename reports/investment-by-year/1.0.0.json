@@ -1,0 +1,38 @@
+{
+  "format": "capnatix-report",
+  "formatVersion": 1,
+  "reports": [
+    {
+      "key": "investment-by-year",
+      "version": "1.0.0",
+      "name": "Investment by year",
+      "category": "Transactions",
+      "description": "Amount invested in each calendar year.",
+      "minAppVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "publisher": "Capnatix",
+      "dataset": "transactions",
+      "config": {
+        "columns": [
+          "txn_year",
+          "amount"
+        ],
+        "groupBy": [
+          "txn_year"
+        ],
+        "sort": {
+          "key": "txn_year",
+          "dir": "asc"
+        },
+        "chart": {
+          "type": "line",
+          "x": "txn_year",
+          "y": [
+            "amount"
+          ]
+        },
+        "limit": 1000
+      }
+    }
+  ]
+}

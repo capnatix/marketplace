@@ -1,0 +1,32 @@
+{
+  "format": "capnatix-report",
+  "formatVersion": 1,
+  "reports": [
+    {
+      "key": "commitments-by-investor",
+      "version": "1.0.0",
+      "name": "Commitments by investor",
+      "category": "Investors",
+      "description": "Outstanding commitment and calls for money for each investor.",
+      "minAppVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "publisher": "Capnatix",
+      "dataset": "investor_positions",
+      "config": {
+        "columns": [
+          "investor_name",
+          "outstanding_commitment",
+          "call_for_monies"
+        ],
+        "groupBy": [
+          "investor_name"
+        ],
+        "sort": {
+          "key": "outstanding_commitment",
+          "dir": "desc"
+        },
+        "limit": 2000
+      }
+    }
+  ]
+}

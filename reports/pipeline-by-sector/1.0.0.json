@@ -1,0 +1,39 @@
+{
+  "format": "capnatix-report",
+  "formatVersion": 1,
+  "reports": [
+    {
+      "key": "pipeline-by-sector",
+      "version": "1.0.0",
+      "name": "Pipeline by sector",
+      "category": "Pipeline",
+      "description": "Funding asked for across the pipeline, split by sector.",
+      "minAppVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "publisher": "Capnatix",
+      "dataset": "dealflow_pipeline",
+      "config": {
+        "columns": [
+          "sector",
+          "companies",
+          "total_funding_requirement"
+        ],
+        "groupBy": [
+          "sector"
+        ],
+        "sort": {
+          "key": "total_funding_requirement",
+          "dir": "desc"
+        },
+        "chart": {
+          "type": "bar",
+          "x": "sector",
+          "y": [
+            "total_funding_requirement"
+          ]
+        },
+        "limit": 1000
+      }
+    }
+  ]
+}
