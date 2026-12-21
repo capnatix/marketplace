@@ -32,7 +32,8 @@ runs:
           /app/backend/package.json /app/backend/package-lock.json \
           /app/backend/src/reports/ \
           /app/backend/src/services/money/decimal.js \
-          /app/backend/src/services/portfolio/company-holdings.js
+          /app/backend/src/services/portfolio/company-holdings.js \
+          /app/backend/src/services/reports/marketplace-signature.js
         git fetch -q --depth 1 --filter=blob:none origin "$commit"
         git checkout -q FETCH_HEAD
         [ "$(git rev-parse HEAD)" = "$commit" ]

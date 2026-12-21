@@ -2,5 +2,5 @@
 # Release v0.77.0 does not contain the report code yet. Move `commit` to a release tag
 # (add `tag=vX.Y.Z`) once a release that contains it ships, and set appVersion to that release.
 # appVersion is what a report's minAppVersion is compared with: a report above it fails.
-commit=01e3b31913a3389caef714ab4b733fa3527efc60
+commit=ab8e58b7f47961c4b5216f6e6fe75cfced6a88a0
 appVersion=1.0.0
