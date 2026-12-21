@@ -20,7 +20,10 @@ does not take outside contributions; only collaborators open pull requests.
 5. tags the commit `pub-<date>-<short sha>`.
 
 The pull request check (`validate` workflow) runs the same tests and validation, so a problem shows
-before merge. Nothing is signed yet; signing is the next step and will add `index.json.sig`.
+before merge. A `sign` job then signs `dist/index.json` (Ed25519, detached `index.json.sig`) with the
+`MARKETPLACE_SIGNING_KEY` secret of the `marketplace-signing` environment and checks the result against
+`keys/marketplace-public-keys.json`. While that list is empty and no secret is set, the index is published
+unsigned; setting the repository variable `REQUIRE_SIGNING` to `true` makes a missing key fail the job.
 
 An instance can take up to 24 hours plus about 10 minutes to show a new or yanked report, because it
 caches the list.

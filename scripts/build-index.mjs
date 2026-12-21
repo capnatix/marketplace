@@ -1,5 +1,5 @@
 // Validates, then writes the publishable tree to dist/: index.json, reports/, CNAME, .nojekyll.
-// Step 2 (signing) adds dist/index.json.sig after this script; nothing here touches keys.
+// The sign job adds dist/index.json.sig after this script; nothing here touches keys.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
