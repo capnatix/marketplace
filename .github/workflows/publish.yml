@@ -44,14 +44,49 @@ jobs:
         env:
           PUBLISH_TAG: ${{ steps.tag.outputs.tag }}
         run: node scripts/build-index.mjs
-      # Step 2 (signing): a `sign` job between build and deploy, in the `marketplace-signing`
-      # environment, adds dist/index.json.sig before the Pages artifact below is uploaded.
+      # Hidden files (.nojekyll) are excluded from artifacts unless asked for.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-unsigned
+          path: dist
+          include-hidden-files: true
+          if-no-files-found: error
+
+  # Only this job sees the signing key (environment secret). With no key and REQUIRE_SIGNING unset
+  # it publishes unsigned; set the repo variable REQUIRE_SIGNING to true once the key is in place.
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: marketplace-signing
+    env:
+      REQUIRE_SIGNING: ${{ vars.REQUIRE_SIGNING }}
+    steps:
+      - name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist-unsigned
+          path: dist
+      - name: Sign index.json
+        env:
+          MARKETPLACE_SIGNING_KEY: ${{ secrets.MARKETPLACE_SIGNING_KEY }}
+        run: node scripts/sign.mjs
+      - name: Verify against the committed public keys
+        run: node scripts/verify.mjs
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: dist
 
   deploy:
-    needs: build
+    needs: sign
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
