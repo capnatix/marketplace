@@ -1,0 +1,8 @@
+# Not active yet: the owner and reviewers are not named. Replace OWNER with a GitHub user or
+# team and remove the leading "#" from each line, then turn on "Require review from Code Owners".
+# /reports/        @OWNER
+# /scripts/        @OWNER
+# /.github/        @OWNER
+# /.capnatix-ref   @OWNER
+# /yanked.json     @OWNER
+# /LICENSE         @OWNER
