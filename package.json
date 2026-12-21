@@ -1,0 +1,11 @@
+{
+  "name": "capnatix-marketplace",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test scripts/test/*.test.mjs",
+    "validate": "node scripts/validate.mjs",
+    "build": "node scripts/build-index.mjs"
+  }
+}

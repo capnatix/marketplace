@@ -1,0 +1,38 @@
+name: validate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # actions/checkout cannot fetch a SHA-256 repository, so fetch the commit with a SHA-256 client.
+      - name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - uses: ./.github/actions/pinned-validator
+        with:
+          ssh-key: ${{ secrets.CAPNATIX_READ_KEY }}
+      - name: Tests
+        run: npm test
+      - name: Baseline from the live site
+        run: node scripts/fetch-previous.mjs
+      - name: Validate every report
+        run: node scripts/validate.mjs
+      - name: Build check
+        run: node scripts/build-index.mjs
