@@ -26,9 +26,10 @@ function dist() {
   return { dir, dist: path.join(dir, 'dist') };
 }
 
-test('the committed keys file is valid and empty for now', () => {
+test('the committed keys file is valid and holds the production key', () => {
   const keys = parseKeysFile(fs.readFileSync(new URL('../../keys/marketplace-public-keys.json', import.meta.url), 'utf8'));
-  assert.deepEqual(keys, []);
+  assert.equal(keys.length, 1);
+  assert.equal(keys[0], 'MCowBQYDK2VwAyEAyrrWQbIODBRLzwmC3oTGEOWpmIKncST3z3Nch4rrFmg=');
 });
 
 test('sign then verify round-trips against the matching public key', () => {
