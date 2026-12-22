@@ -45,6 +45,17 @@ LICENSE
 2. Open a pull request. The `validate` check must pass. One reviewer approves.
 3. Merge. The publish runs by itself.
 
+### Publishing an exported report
+
+A report exported from the Report Builder has no `version`, `license` or `publisher`; the helper adds them.
+
+1. In Capnatix, open the report in the Report Builder and export it (JSON or YAML). The file may hold several reports.
+2. Check out this repository and `capnatix/capnatix` (see below), then run:
+   `CAPNATIX_DIR=/path/to/capnatix npm run add-report -- path/to/export.json`
+   Options: `--version X.Y.Z` (default `1.0.0` for a new key, else the next patch above the highest existing version), `--publisher` (default `Capnatix`), `--license` (default `Apache-2.0`), `--category`, `--dry-run`.
+3. Review the new `reports/<key>/<version>.json` file(s) and any warnings (a filter value that looks like an email address or URL). The helper validates them with the same check as CI and refuses to overwrite an existing version.
+4. Create a branch, `git add reports/`, and open a pull request.
+
 To change a report, add a new version (`1.0.1`, `1.1.0`) in a new file. To run the checks locally, check out
 `capnatix/capnatix` (current `main`), run `npm ci --omit=dev --ignore-scripts` in its
 `app/backend`, then:
