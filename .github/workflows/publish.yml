@@ -81,6 +81,7 @@ jobs:
         run: node scripts/sign.mjs
       - name: Verify against the committed public keys
         run: node scripts/verify.mjs
+      # Without include-hidden-files the Pages artifact drops .nojekyll.
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
