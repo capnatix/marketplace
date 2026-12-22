@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Actions are pinned to commit SHAs; Dependabot keeps the pins and their version comments current.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/validator
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
