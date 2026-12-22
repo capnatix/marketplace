@@ -1,5 +1,5 @@
-name: Check out the pinned validator
-description: Sparse, read-only checkout of capnatix/capnatix at the commit in .capnatix-ref, then npm ci. Sets CAPNATIX_DIR.
+name: Check out the validator
+description: Sparse, read-only checkout of the latest capnatix/capnatix main, then npm ci. Sets CAPNATIX_DIR and CAPNATIX_COMMIT.
 inputs:
   ssh-key:
     description: Read-only deploy key for capnatix/capnatix
@@ -19,11 +19,10 @@ runs:
     - uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
       with:
         ssh-private-key: ${{ inputs.ssh-key }}
-    - name: Sparse checkout at the pinned commit
+    - name: Sparse checkout of the latest main
       shell: bash
       run: |
         set -euo pipefail
-        commit=$(grep '^commit=' .capnatix-ref | cut -d= -f2)
         dest="$RUNNER_TEMP/capnatix"
         rm -rf "$dest" && mkdir -p "$dest" && cd "$dest"
         git init -q
@@ -32,11 +31,15 @@ runs:
           /app/backend/package.json /app/backend/package-lock.json \
           /app/backend/src/reports/ \
           /app/backend/src/services/money/decimal.js \
-          /app/backend/src/services/portfolio/company-holdings.js
-        git fetch -q --depth 1 --filter=blob:none origin "$commit"
+          /app/backend/src/services/portfolio/company-holdings.js \
+          /app/backend/src/services/reports/marketplace-signature.js
+        git fetch -q --depth 1 --filter=blob:none origin main
         git checkout -q FETCH_HEAD
-        [ "$(git rev-parse HEAD)" = "$commit" ]
+        commit=$(git rev-parse HEAD)
+        [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
         echo "CAPNATIX_DIR=$dest" >> "$GITHUB_ENV"
+        echo "CAPNATIX_COMMIT=$commit" >> "$GITHUB_ENV"
+        echo "Validating against capnatix/capnatix@$commit"
     - name: Install the validator's dependencies
       shell: bash
       run: cd "$CAPNATIX_DIR/app/backend" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund

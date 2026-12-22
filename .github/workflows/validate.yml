@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - uses: ./.github/actions/pinned-validator
+      - uses: ./.github/actions/validator
         with:
           ssh-key: ${{ secrets.CAPNATIX_READ_KEY }}
       - name: Tests

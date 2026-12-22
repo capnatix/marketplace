@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { validateTree } from '../validate.mjs';
 import { buildIndex } from '../build-index.mjs';
-import { SKIP, validator, ref, report, text, makeRepo, good } from './helpers.mjs';
+import { SKIP, validator, report, text, makeRepo, good } from './helpers.mjs';
 
-const run = (root, previousIndex = null) => validateTree({ root, validator: validator(), ref: ref(), previousIndex });
+const run = (root, previousIndex = null) => validateTree({ root, validator: validator(), previousIndex });
 const has = (r, re) => r.problems.some((p) => re.test(p));
 const F = 'reports/sample-report/1.0.0.json';
 
@@ -46,8 +46,9 @@ test('missing license, wrong license and missing publisher fail', { skip: SKIP }
   assert.ok(has(run(makeRepo({ [F]: text(report({ publisher: undefined })) })), /'publisher' is required/));
 });
 
-test('minAppVersion above the pin fails', { skip: SKIP }, () => {
-  assert.ok(has(run(makeRepo({ [F]: text(report({ minAppVersion: '99.0.0' })) })), /above the pinned app version/));
+test('minAppVersion must be a version; a high one is left to the app', { skip: SKIP }, () => {
+  assert.ok(has(run(makeRepo({ [F]: text(report({ minAppVersion: 'latest' })) })), /minAppVersion is not in the expected form/));
+  assert.equal(run(makeRepo({ [F]: text(report({ minAppVersion: '99.0.0' })) })).problems.length, 0);
 });
 
 test('index.json in the repository and stray files under reports/ fail', { skip: SKIP }, () => {
@@ -93,7 +94,7 @@ test('a yanked version stays out of the index and cannot be edited', { skip: SKI
   const other = { 'reports/other-report/1.0.0.json': text(report({ key: 'other-report' })) };
   const ok = makeRepo({ [F]: text(report()), ...other }, { 'yanked.json': y });
   const out = path.join(ok, 'dist');
-  const built = buildIndex({ root: ok, out, validator: validator(), ref: ref(), commit: 'c'.repeat(40) });
+  const built = buildIndex({ root: ok, out, validator: validator(), validatedAgainst: 'd'.repeat(40), commit: 'c'.repeat(40) });
   assert.deepEqual(built.index.reports.map((r) => r.key), ['other-report']);
   assert.ok(!fs.existsSync(path.join(out, F)));
   const edited = makeRepo({ [F]: text(report({ description: 'Changed.' })), ...other }, { 'yanked.json': y });
@@ -107,8 +108,8 @@ test('the build is deterministic, lists every version and copies bytes unchanged
     'reports/aaa-report/1.0.0.json': text(report({ key: 'aaa-report' })),
   };
   const root = makeRepo(files, { CNAME: 'templates.example\n' });
-  const a = buildIndex({ root, out: path.join(root, 'dist'), validator: validator(), ref: ref(), commit: 'c'.repeat(40), previousIndex: { format: 'capnatix-marketplace-index', sequence: 6, reports: [] } });
-  const b = buildIndex({ root, out: path.join(root, 'dist2'), validator: validator(), ref: ref(), commit: 'c'.repeat(40), previousIndex: { format: 'capnatix-marketplace-index', sequence: 6, reports: [] } });
+  const a = buildIndex({ root, out: path.join(root, 'dist'), validator: validator(), validatedAgainst: 'd'.repeat(40), commit: 'c'.repeat(40), previousIndex: { format: 'capnatix-marketplace-index', sequence: 6, reports: [] } });
+  const b = buildIndex({ root, out: path.join(root, 'dist2'), validator: validator(), validatedAgainst: 'd'.repeat(40), commit: 'c'.repeat(40), previousIndex: { format: 'capnatix-marketplace-index', sequence: 6, reports: [] } });
   assert.equal(a.text, b.text);
   assert.equal(a.index.sequence, 7);
   assert.deepEqual(a.index.reports.map((r) => `${r.key}@${r.version}`), ['aaa-report@1.0.0', 'sample-report@1.0.0', 'sample-report@1.1.0']);
@@ -123,7 +124,7 @@ test('the index passes the app parseIndex when a full checkout is available', { 
   return import('node:module').then(({ createRequire }) => {
     const { parseIndex } = createRequire(mod)(mod);
     const root = good();
-    const built = buildIndex({ root, out: path.join(root, 'dist'), validator: validator(), ref: ref(), commit: 'c'.repeat(40) });
+    const built = buildIndex({ root, out: path.join(root, 'dist'), validator: validator(), validatedAgainst: 'd'.repeat(40), commit: 'c'.repeat(40) });
     assert.equal(parseIndex(built.text).reports.length, 1);
   });
 });
