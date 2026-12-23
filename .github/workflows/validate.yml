@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: validate-${{ github.ref }}
@@ -25,14 +26,34 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+      # Dependabot runs get no repo secrets, so they cannot fetch the validator. They may only
+      # change workflow files; anything else must fail here rather than skip validation.
+      - name: Dependabot may only change files under .github/
+        if: github.actor == 'dependabot[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename')
+          bad=$(printf '%s\n' "$files" | grep -v '^\.github/' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Dependabot changed files outside .github/, which this check cannot validate without the read key:"
+            printf '%s\n' "$bad"
+            exit 1
+          fi
+          echo "::notice::Report validation skipped: Dependabot runs have no secrets and only .github/ changed."
       - uses: ./.github/actions/validator
+        if: github.actor != 'dependabot[bot]'
         with:
           ssh-key: ${{ secrets.CAPNATIX_READ_KEY }}
       - name: Tests
         run: npm test
       - name: Baseline from the live site
+        if: github.actor != 'dependabot[bot]'
         run: node scripts/fetch-previous.mjs
       - name: Validate every report
+        if: github.actor != 'dependabot[bot]'
         run: node scripts/validate.mjs
       - name: Build check
+        if: github.actor != 'dependabot[bot]'
         run: node scripts/build-index.mjs
