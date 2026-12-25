@@ -31,7 +31,7 @@ caches the list.
 ## Layout
 
 ```
-reports/<key>/<version>.json   one report file per version (the Capnatix report file format, v1)
+reports/<key>/<version>.json   one report file per version (the Capnatix report file format: v1, or v2 when the report chooses an aggregate per column)
 yanked.json                    versions withdrawn from the index
 scripts/                       validate, build and tests (Node, no dependencies of their own)
 .github/                       the workflows and the validator checkout step
