@@ -27,12 +27,10 @@ runs:
         rm -rf "$dest" && mkdir -p "$dest" && cd "$dest"
         git init -q
         git remote add origin "${CAPNATIX_REMOTE:-git@github.com:capnatix/capnatix.git}"
+        # The whole source folder, so a new import in the app cannot break the check.
         git sparse-checkout set --no-cone \
           /app/backend/package.json /app/backend/package-lock.json \
-          /app/backend/src/reports/ \
-          /app/backend/src/services/money/decimal.js \
-          /app/backend/src/services/portfolio/company-holdings.js \
-          /app/backend/src/services/reports/marketplace-signature.js
+          /app/backend/src/
         git fetch -q --depth 1 --filter=blob:none origin main
         git checkout -q FETCH_HEAD
         commit=$(git rev-parse HEAD)

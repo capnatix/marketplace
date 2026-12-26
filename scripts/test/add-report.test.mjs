@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { ROOT } from '../lib.mjs';
 import { addReports } from '../add-report.mjs';
+import { buildIndex } from '../build-index.mjs';
 import { SKIP, validator, report, text, makeRepo } from './helpers.mjs';
 
 // An export has no version, license or publisher.
@@ -125,4 +126,56 @@ test('output is byte-identical to an existing sample', { skip: SKIP }, () => {
   const r = add(input({ format: 'capnatix-report', formatVersion: 1, reports: [rest] }), root);
   assert.equal(r.code, 0, r.lines.join('\n'));
   assert.equal(fs.readFileSync(path.join(root, rel), 'utf8'), sample);
+});
+
+// A real export from the app: definition.toFile writes version 2 when a report chooses an aggregate.
+const AVG = { name: 'Average deal size', description: 'Average deal size by stage.', dataset: 'dealflow_pipeline', config: { columns: ['stage', 'deal_size'], groupBy: ['stage'], aggs: { deal_size: 'avg' } } };
+const PLAIN = { name: 'Plain pipeline', description: 'Deal size by stage.', dataset: 'dealflow_pipeline', config: { columns: ['stage', 'deal_size'], groupBy: ['stage'] } };
+const appExport = (rows) => {
+  const v = validator();
+  return v.definition.toFile(rows, { getDataset: v.registry.getDataset, appVersion: '1.0.0' });
+};
+const filesUnder = (root) => (fs.existsSync(path.join(root, 'reports')) ? fs.readdirSync(path.join(root, 'reports')) : []);
+
+test('a version 2 export with a chosen aggregate is written as version 2, validates and builds unchanged', { skip: SKIP }, () => {
+  const doc = appExport([AVG]);
+  assert.equal(doc.formatVersion, 2);
+  const root = emptyRepo();
+  const r = add(input(doc), root);
+  assert.equal(r.code, 0, r.lines.join('\n'));
+  const file = JSON.parse(fs.readFileSync(path.join(root, r.written[0]), 'utf8'));
+  assert.equal(file.formatVersion, 2);
+  assert.deepEqual(file.reports[0].config.aggs, { deal_size: 'avg' });
+  const out = path.join(root, 'dist');
+  const built = buildIndex({ root, out, validator: validator(), validatedAgainst: 'd'.repeat(40), commit: 'c'.repeat(40) });
+  assert.equal(built.index.reports.length, 1);
+  assert.deepEqual(fs.readFileSync(path.join(out, built.index.reports[0].path)), fs.readFileSync(path.join(root, r.written[0])));
+});
+
+test('a version 2 file mixing both kinds splits into a version 2 and a version 1 file', { skip: SKIP }, () => {
+  const doc = appExport([AVG, PLAIN]);
+  assert.equal(doc.formatVersion, 2);
+  const root = emptyRepo();
+  const r = add(input(doc), root);
+  assert.equal(r.code, 0, r.lines.join('\n'));
+  const versionOf = (key) => JSON.parse(fs.readFileSync(path.join(root, `reports/${key}/1.0.0.json`), 'utf8')).formatVersion;
+  assert.deepEqual([versionOf(doc.reports[0].key), versionOf(doc.reports[1].key)], [2, 1]);
+});
+
+test('a version 1 file that carries aggs is refused, not upgraded, and nothing is written', { skip: SKIP }, () => {
+  const doc = { ...appExport([AVG]), formatVersion: 1 };
+  const root = emptyRepo();
+  const r = add(input(doc), root);
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.written, []);
+  assert.deepEqual(filesUnder(root), []);
+});
+
+test('a file from a newer app version is refused, not rewritten as version 1, and nothing is written', { skip: SKIP }, () => {
+  const doc = { ...appExport([PLAIN]), formatVersion: 3 };
+  const root = emptyRepo();
+  const r = add(input(doc), root);
+  assert.equal(r.code, 1);
+  assert.match(r.lines.join('\n'), /newer Capnatix/);
+  assert.deepEqual(filesUnder(root), []);
 });

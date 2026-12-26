@@ -38,7 +38,7 @@ function entryFor(raw, set) {
   return out;
 }
 
-const singleFile = (entry) => canonicalJson({ format: 'capnatix-report', formatVersion: 1, reports: [entry] });
+const singleFile = (entry, formatVersion) => canonicalJson({ format: 'capnatix-report', formatVersion, reports: [entry] });
 
 // Returns { code, written, lines }; writes nothing unless every report validates first.
 export function addReports(argv, { root = ROOT, validator } = {}) {
@@ -62,6 +62,10 @@ export function addReports(argv, { root = ROOT, validator } = {}) {
   if (!parsed.ok) return refuse(parsed.errors.map((e) => e.message).join(' '));
   const raws = parsed.doc && parsed.doc.reports;
   if (!Array.isArray(raws) || !raws.length) return refuse('the file has no reports');
+  // A document-level problem (such as a version newer than the app reads) must not be rewritten as version 1.
+  const docErrors = validator.definition.project(parsed.doc).errors;
+  if (docErrors.length) return refuse(docErrors.map((e) => e.message).join(' '));
+  const sourceVersion = parsed.doc.formatVersion;
 
   const seen = new Set();
   const planned = [];
@@ -75,7 +79,10 @@ export function addReports(argv, { root = ROOT, validator } = {}) {
     if (fs.existsSync(path.join(root, rel))) return refuse(`${rel} already exists; published versions are never edited (use --version for a new one)`);
     const set = { version, license, publisher };
     if (values.category !== undefined) set.category = values.category;
-    planned.push({ rel, body: singleFile(entryFor(raw, set)) });
+    // Version 2 only for a version 2 source report that chose an aggregate; a version 1 file with aggs stays 1 and is refused.
+    const aggs = raw.config && typeof raw.config === 'object' ? raw.config.aggs : undefined;
+    const formatVersion = sourceVersion === 2 && aggs && typeof aggs === 'object' && Object.keys(aggs).length ? 2 : 1;
+    planned.push({ rel, body: singleFile(entryFor(raw, set), formatVersion) });
   }
 
   // Validate everything in a scratch tree first, so a bad report leaves the repository untouched.
